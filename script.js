@@ -91,6 +91,7 @@ function generate() {
   const campName = camp === 'villageois' ? 'Villageois' : camp === 'loupgarou' ? 'Loup-Garou' : 'Rôle solitaire';
   const instructions = [
     `Repères : manchot jaune = 0, pirate rouge = place ${red} (${redLetter}).`,
+    `Important : compte toutes les places du cercle, y compris celles devenues des tombes.`,
     `Ta place réelle est ${position}, donc tu es sur la lettre ${ownLetter}.`,
     `Rotation : place-toi comme si le manchot jaune était le départ, puis avance vers sa droite : 0, A, B, C…`,
     `Écris exactement ${words} mot${words > 1 ? 's' : ''}.`
