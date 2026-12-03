@@ -208,6 +208,20 @@ pre {
   line-height: 1.5;
 }
 
+.repere-panel {
+  margin: 0 0 16px;
+  border-color: rgba(170, 176, 255, .20);
+}
+
+.repere-title {
+  margin: 0 0 12px;
+  color: var(--accent-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
 .hidden { display: none; }
 
 .legend {

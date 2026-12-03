@@ -1,6 +1,8 @@
 const campInput = document.querySelector('#camp');
 const positionInput = document.querySelector('#position');
 const playersInput = document.querySelector('#players');
+const yellowInput = document.querySelector('#yellow');
+const redInput = document.querySelector('#red');
 const coupleInput = document.querySelector('#couple');
 const partnerInput = document.querySelector('#partner');
 const voyantInput = document.querySelector('#voyant');
@@ -25,14 +27,18 @@ toggleFields(coupleInput, coupleFields);
 toggleFields(voyantInput, voyantFields);
 toggleFields(mentalisteInput, mentalisteFields);
 
-function numberToLetter(distance) {
-  if (distance < 0) return null;
-  if (distance < 26) return String.fromCharCode(65 + distance);
-  return String(distance).split('').join('-');
+function validSeat(value, players) {
+  return Number.isInteger(value) && value >= 1 && value <= players;
 }
 
-function clockwiseDistance(from, to, players) {
-  return ((to - from) + players) % players;
+function clockwiseDistance(yellow, target, players) {
+  return ((target - yellow) + players) % players;
+}
+
+function numberToLetter(distance) {
+  if (distance === 0) return '0';
+  if (distance > 0 && distance < 26) return String.fromCharCode(64 + distance);
+  return String(distance);
 }
 
 function roleInitial(role) {
@@ -47,95 +53,91 @@ function roleInitial(role) {
   return initials[cleaned] || cleaned[0];
 }
 
-function validCirclePosition(value, players) {
-  return Number.isInteger(value) && value >= 1 && value <= players;
-}
-
 function generate() {
   const camp = campInput.value;
-  const position = Number(positionInput.value);
   const players = Number(playersInput.value);
+  const position = Number(positionInput.value);
+  const yellow = Number(yellowInput.value);
+  const red = Number(redInput.value);
 
-  if (!validCirclePosition(position, players)) {
-    output.textContent = `Donne une position valide entre 1 et ${players || 20} et indique le nombre de joueurs.`;
+  if (!validSeat(position, players) || !validSeat(yellow, players) || !validSeat(red, players)) {
+    output.textContent = 'Renseigne une place valide pour toi, le manchot jaune et le pirate rouge.';
     copyButton.disabled = true;
     return;
   }
 
+  if (yellow === red) {
+    output.textContent = 'Le manchot jaune et le pirate rouge doivent occuper deux places différentes.';
+    copyButton.disabled = true;
+    return;
+  }
+
+  const yellowToRedDistance = clockwiseDistance(yellow, red, players);
+  if (yellowToRedDistance === 0) {
+    output.textContent = 'Les repères ne peuvent pas être sur la même place.';
+    copyButton.disabled = true;
+    return;
+  }
+
+  const ownDistance = clockwiseDistance(yellow, position, players);
+  const ownLetter = numberToLetter(ownDistance);
+  const redDistance = yellowToRedDistance;
+  const redLetter = numberToLetter(redDistance);
+
   const words = camp === 'villageois' ? 1 : camp === 'loupgarou' ? 2 : 3;
   const campName = camp === 'villageois' ? 'Villageois' : camp === 'loupgarou' ? 'Loup-Garou' : 'Rôle solitaire';
-
   const instructions = [
-    `Écris exactement ${words} mot${words > 1 ? 's' : ''} dans ton message.`,
-    `Commence avec une majuscule naturelle; reste dans une phrase courte pour ne pas attirer l’attention.`
+    `Repères : manchot jaune = 0, pirate rouge = place ${red} (${redLetter}).`,
+    `Ta place réelle est ${position}, donc tu es sur la lettre ${ownLetter}.`,
+    `Rotation : place-toi comme si le manchot jaune était le départ, puis avance vers sa droite : 0, A, B, C…`,
+    `Écris exactement ${words} mot${words > 1 ? 's' : ''}.`
   ];
 
   if (coupleInput.checked) {
     const partner = Number(partnerInput.value);
-    if (!validCirclePosition(partner, players)) {
-      output.textContent = 'Indique la position valide de ton partenaire dans le cercle.';
+    if (!validSeat(partner, players)) {
+      output.textContent = 'Indique la place réelle de ton partenaire.';
       copyButton.disabled = true;
       return;
     }
 
-    const distance = clockwiseDistance(position, partner, players);
-    if (distance === 0) {
-      output.textContent = 'Tu ne peux pas être ton propre partenaire.';
-      copyButton.disabled = true;
-      return;
-    }
-
-    const letter = numberToLetter(distance - 1);
-    instructions.push(`Couple : ton partenaire est ${distance} place${distance > 1 ? 's' : ''} à ta droite.`);
-    instructions.push(`Fais commencer le premier mot par la lettre ${letter}.`);
+    const letterDistance = clockwiseDistance(yellow, partner, players);
+    const letter = numberToLetter(letterDistance);
+    instructions.push(`Couple : fais commencer le premier mot par ${letter}.`);
+    instructions.push(`Cette lettre correspond au partenaire situé ${letterDistance} place${letterDistance > 1 ? 's' : ''} à droite du manchot jaune.`);
   } else {
-    instructions.push('Couple : aucun partenaire.');
+    instructions.push('Couple : aucune information de partenaire.');
   }
 
   if (voyantInput.checked) {
     const target = Number(voyantTargetInput.value);
     const role = voyantRoleInput.value.trim();
-    if (!validCirclePosition(target, players) || !role) {
-      output.textContent = 'Indique la position inspectée et le rôle observé.';
+    if (!validSeat(target, players) || !role) {
+      output.textContent = 'Indique la place réelle de la cible et son rôle.';
       copyButton.disabled = true;
       return;
     }
 
-    const distance = clockwiseDistance(position, target, players);
-    if (distance === 0) {
-      output.textContent = 'La voyante ne peut pas inspecter sa propre position.';
-      copyButton.disabled = true;
-      return;
-    }
-
-    const targetLetter = numberToLetter(distance - 1);
+    const letterDistance = clockwiseDistance(yellow, target, players);
+    const targetLetter = numberToLetter(letterDistance);
     const roleInitialLetter = roleInitial(role);
-    const wordSlot = words >= 2 ? 'le deuxième mot' : 'la deuxième lettre du premier mot';
-    instructions.push(`Voyante : la cible est ${distance} place${distance > 1 ? 's' : ''} à ta droite (${targetLetter}).`);
-    instructions.push(`Commence ${wordSlot} par la lettre ${targetLetter}. Utilise ensuite/à côté l’initiale ${roleInitialLetter} pour le rôle ${role}.`);
+    instructions.push(`Voyante : fais commencer le deuxième mot par ${targetLetter}, puis utilise l’initiale ${roleInitialLetter} pour le rôle ${role}.`);
   }
 
   if (mentalisteInput.checked) {
-    const result = mentalResultInput.value;
     const target = Number(mentalTargetInput.value);
-    if (!validCirclePosition(target, players)) {
-      output.textContent = 'Indique la position de la cible du mentaliste.';
+    if (!validSeat(target, players)) {
+      output.textContent = 'Indique la place réelle de la cible du mentaliste.';
       copyButton.disabled = true;
       return;
     }
 
-    const distance = clockwiseDistance(position, target, players);
-    if (distance === 0) {
-      output.textContent = 'Le mentaliste ne peut pas cibler sa propre position.';
-      copyButton.disabled = true;
-      return;
-    }
-
-    const targetLetter = numberToLetter(distance - 1);
-    const mentalPunctuation = result === 'mechant' ? 'un point .' : result === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
-    const wordSlot = words >= 3 ? 'le troisième mot' : 'la lettre restante du dernier mot';
-    instructions.push(`Mentaliste : la cible est ${distance} place${distance > 1 ? 's' : ''} à ta droite (${targetLetter}).`);
-    instructions.push(`Commence ${wordSlot} par la lettre ${targetLetter}. Termine aussi toute la phrase avec ${mentalPunctuation}.`);
+    const letterDistance = clockwiseDistance(yellow, target, players);
+    const targetLetter = numberToLetter(letterDistance);
+    const result = mentalResultInput.value;
+    const punctuation = result === 'mechant' ? 'un point .' : result === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
+    instructions.push(`Mentaliste : fais commencer le dernier mot par ${targetLetter}.`);
+    instructions.push(`Résultat mentaliste : termine toute la phrase avec ${punctuation}.`);
   }
 
   instructions.push(`Camp principal : ${campName}.`);

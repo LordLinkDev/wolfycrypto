@@ -18,6 +18,32 @@
     </header>
 
     <section class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="players">Nombre de joueurs</label>
+          <input id="players" type="number" min="6" max="20" placeholder="Ex. 12">
+        </div>
+        <div class="field">
+          <label for="position">Ta place réelle</label>
+          <input id="position" type="number" min="1" max="20" placeholder="Ex. 4">
+        </div>
+      </div>
+
+      <div class="subpanel repere-panel">
+        <p class="repere-title">Repères du cercle</p>
+        <div class="grid">
+          <div class="field">
+            <label for="yellow">Place du manchot jaune</label>
+            <input id="yellow" type="number" min="1" max="20" placeholder="Ex. 1">
+          </div>
+          <div class="field">
+            <label for="red">Place du pirate rouge</label>
+            <input id="red" type="number" min="1" max="20" placeholder="Ex. 7">
+          </div>
+        </div>
+        <p class="hint">Convention : place du manchot jaune = départ. Le joueur immédiatement à sa droite = A, puis B, C…</p>
+      </div>
+
       <div class="field">
         <label for="camp">Camp principal</label>
         <select id="camp">
@@ -27,17 +53,6 @@
         </select>
       </div>
 
-      <div class="grid">
-        <div class="field">
-          <label for="position">Ta position au cercle</label>
-          <input id="position" type="number" min="1" max="20" placeholder="Ex. 4">
-        </div>
-        <div class="field">
-          <label for="players">Nombre de joueurs</label>
-          <input id="players" type="number" min="6" max="20" placeholder="Ex. 12">
-        </div>
-      </div>
-
       <label class="check-field">
         <input id="couple" type="checkbox">
         <span>Je suis en couple</span>
@@ -45,21 +60,20 @@
 
       <div id="couple-fields" class="hidden subpanel">
         <div class="field">
-          <label for="partner">Position de ton partenaire</label>
+          <label for="partner">Place réelle de ton partenaire</label>
           <input id="partner" type="number" min="1" max="20" placeholder="Ex. 9">
         </div>
-        <p class="hint">A = joueur juste à ta droite, B = deuxième joueur à ta droite, etc.</p>
       </div>
 
       <label class="check-field">
         <input id="voyant" type="checkbox">
-        <span>Je suis le voyant et j’ai inspecté quelqu’un</span>
+        <span>Je suis voyant(e) : j’ai inspecté quelqu’un</span>
       </label>
 
       <div id="voyant-fields" class="hidden subpanel">
         <div class="grid">
           <div class="field">
-            <label for="voyant-target">Position inspectée</label>
+            <label for="voyant-target">Place réelle inspectée</label>
             <input id="voyant-target" type="number" min="1" max="20" placeholder="Ex. 7">
           </div>
           <div class="field">
@@ -71,7 +85,7 @@
 
       <label class="check-field">
         <input id="mentaliste" type="checkbox">
-        <span>Je suis le mentaliste</span>
+        <span>Je suis mentaliste</span>
       </label>
 
       <div id="mentaliste-fields" class="hidden subpanel">
@@ -84,7 +98,7 @@
           </select>
         </div>
         <div class="field">
-          <label for="mental-target">Position de la cible</label>
+          <label for="mental-target">Place réelle de la cible</label>
           <input id="mental-target" type="number" min="1" max="20" placeholder="Ex. 6">
         </div>
       </div>
@@ -97,7 +111,7 @@
         <span>Instructions à écrire</span>
         <button id="copy" type="button" disabled>Copier</button>
       </div>
-      <pre id="output">Complète les informations puis génère ton message.</pre>
+      <pre id="output">Renseigne les repères puis génère ton message.</pre>
     </section>
   </main>
 
