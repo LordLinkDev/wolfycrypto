@@ -14,10 +14,13 @@ const mentalTargetInput = document.querySelector('#mental-target');
 const generateButton = document.querySelector('#generate');
 const copyButton = document.querySelector('#copy');
 const output = document.querySelector('#output');
-
+const circle = document.querySelector('#circle');
+const redLabel = document.querySelector('#red-label');
 const coupleFields = document.querySelector('#couple-fields');
 const voyantFields = document.querySelector('#voyant-fields');
 const mentalisteFields = document.querySelector('#mentaliste-fields');
+
+let selectedMarker = 'yellow';
 
 function toggleFields(check, fields) {
   check.addEventListener('change', () => fields.classList.toggle('hidden', !check.checked));
@@ -145,6 +148,67 @@ function generate() {
   copyButton.disabled = false;
 }
 
+function buildCircle() {
+  const players = Math.max(6, Math.min(20, Number(playersInput.value) || 12));
+  circle.innerHTML = '';
+  yellowInput.value = '1';
+
+  for (let index = 1; index <= players; index++) {
+    const seat = document.createElement('button');
+    seat.type = 'button';
+    seat.className = 'seat';
+    seat.dataset.seat = String(index);
+
+    const angle = ((index - 1) / players) * Math.PI * 2 - Math.PI / 2;
+    const radius = 42;
+    seat.style.left = `${50 + Math.cos(angle) * radius}%`;
+    seat.style.top = `${50 + Math.sin(angle) * radius}%`;
+
+    const relative = index - 1;
+    const code = relative === 0 ? '0' : numberToLetter(relative);
+    seat.innerHTML = `<span class="seat-code">${code}</span><span class="seat-number">${index}</span>`;
+    seat.title = `${code} — place réelle ${index}`;
+
+    seat.addEventListener('click', () => placeRed(index));
+    circle.appendChild(seat);
+  }
+
+  updateCircleSelections();
+}
+
+function placeRed(index) {
+  if (index === 1) {
+    output.textContent = 'Le pirate rouge doit occuper une place différente du manchot jaune.';
+    copyButton.disabled = true;
+    return;
+  }
+  redInput.value = String(index);
+  redLabel.textContent = `Place ${index} — ${numberToLetter(index - 1)}`;
+  updateCircleSelections();
+}
+
+function updateCircleSelections() {
+  const red = Number(redInput.value);
+
+  circle.querySelectorAll('.seat').forEach(seat => {
+    const index = Number(seat.dataset.seat);
+    seat.classList.toggle('yellow', index === 1);
+    seat.classList.toggle('red', index === red);
+    seat.classList.toggle('mine', index === Number(positionInput.value));
+  });
+}
+
+playersInput.addEventListener('change', () => {
+  const players = Number(playersInput.value);
+  if (Number(redInput.value) > players) {
+    redInput.value = '';
+    redLabel.textContent = 'Non placé';
+  }
+  buildCircle();
+});
+positionInput.addEventListener('input', updateCircleSelections);
+
+buildCircle();
 generateButton.addEventListener('click', generate);
 copyButton.addEventListener('click', async () => {
   await navigator.clipboard.writeText(output.textContent);
