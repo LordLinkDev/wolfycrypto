@@ -58,8 +58,9 @@
 
       <div id="couple-fields" class="hidden subpanel">
         <div class="field">
-          <label for="partner">Place réelle de ton partenaire</label>
-          <input id="partner" type="number" min="1" max="20" placeholder="Ex. 9">
+          <label for="partner">Place relative au manchot de ton couple</label>
+          <input id="partner" type="text" maxlength="3" placeholder="Ex. C">
+          <p class="hint">Saisis 0 pour toi ou A, B, C… selon la place à droite du manchot jaune.</p>
         </div>
       </div>
 
@@ -71,8 +72,8 @@
       <div id="voyant-fields" class="hidden subpanel">
         <div class="grid">
           <div class="field">
-            <label for="voyant-target">Place réelle inspectée</label>
-            <input id="voyant-target" type="number" min="1" max="20" placeholder="Ex. 7">
+            <label for="voyant-target">Place relative de la personne que tu as spec</label>
+            <input id="voyant-target" type="text" maxlength="3" placeholder="Ex. F">
           </div>
           <div class="field">
             <label for="voyant-role">Rôle observé</label>
@@ -96,8 +97,8 @@
           </select>
         </div>
         <div class="field">
-          <label for="mental-target">Place réelle de la cible</label>
-          <input id="mental-target" type="number" min="1" max="20" placeholder="Ex. 6">
+          <label for="mental-target">Place relative de la personne que tu as mentalisée</label>
+          <input id="mental-target" type="text" maxlength="3" placeholder="Ex. B">
         </div>
       </div>
 

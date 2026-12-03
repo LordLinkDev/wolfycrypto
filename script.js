@@ -86,38 +86,38 @@ function generate() {
   ];
 
   if (coupleInput.checked) {
-    const partner = Number(partnerInput.value);
-    if (!validSeat(partner, players)) {
-      output.textContent = 'Indique la place réelle de ton partenaire.';
+    const partnerDistance = relativeLetterToDistance(partnerInput.value);
+    if (partnerDistance === null) {
+      output.textContent = 'Indique la position relative de ton couple avec une lettre comme C, ou avec 0.';
       copyButton.disabled = true;
       return;
     }
-    const letter = numberToLetter(partner - 1);
+    const letter = numberToLetter(partnerDistance);
     instructions.push(`Couple : fais commencer le premier mot par ${letter}.`);
   } else {
     instructions.push('Couple : aucune information de partenaire.');
   }
 
   if (voyantInput.checked) {
-    const target = Number(voyantTargetInput.value);
+    const targetDistance = relativeLetterToDistance(voyantTargetInput.value);
     const role = voyantRoleInput.value.trim();
-    if (!validSeat(target, players) || !role) {
-      output.textContent = 'Indique la place réelle de la cible et son rôle.';
+    if (targetDistance === null || !role) {
+      output.textContent = 'Indique la place relative de la personne que tu as spéculée avec une lettre comme F.';
       copyButton.disabled = true;
       return;
     }
-    const targetLetter = numberToLetter(target - 1);
+    const targetLetter = numberToLetter(targetDistance);
     instructions.push(`Voyante : commence le deuxième mot par ${targetLetter} et utilise l’initiale ${roleInitial(role)} pour le rôle ${role}.`);
   }
 
   if (mentalisteInput.checked) {
-    const target = Number(mentalTargetInput.value);
-    if (!validSeat(target, players)) {
-      output.textContent = 'Indique la place réelle de la cible du mentaliste.';
+    const targetDistance = relativeLetterToDistance(mentalTargetInput.value);
+    if (targetDistance === null) {
+      output.textContent = 'Indique la place relative de la cible du mentaliste avec une lettre comme B.';
       copyButton.disabled = true;
       return;
     }
-    const targetLetter = numberToLetter(target - 1);
+    const targetLetter = numberToLetter(targetDistance);
     const punctuation = mentalResultInput.value === 'mechant' ? 'un point .' : mentalResultInput.value === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
     instructions.push(`Mentaliste : commence le dernier mot par ${targetLetter}.`);
     instructions.push(`Résultat : termine toute la phrase avec ${punctuation}.`);
@@ -189,3 +189,16 @@ copyButton.addEventListener('click', async () => {
   copyButton.textContent = 'Copié !';
   setTimeout(() => { copyButton.textContent = 'Copier'; }, 1200);
 });
+
+function relativeLetterToDistance(value) {
+  const cleaned = String(value).trim().toUpperCase();
+  if (/^\d+$/.test(cleaned)) {
+    const number = Number(cleaned);
+    return number >= 0 ? number : null;
+  }
+  if (/^[A-Z]$/.test(cleaned) && cleaned !== '0') {
+    return cleaned.charCodeAt(0) - 64;
+  }
+  if (cleaned === '0') return 0;
+  return null;
+}
