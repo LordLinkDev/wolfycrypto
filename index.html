@@ -18,15 +18,9 @@
     </header>
 
     <section class="panel">
-      <div class="grid">
-        <div class="field">
-          <label for="players">Nombre de joueurs</label>
-          <input id="players" type="number" min="6" max="20" placeholder="Ex. 12">
-        </div>
-        <div class="field">
-          <label for="position">Ta place réelle</label>
-          <input id="position" type="number" min="1" max="20" placeholder="Ex. 4">
-        </div>
+      <div class="field">
+        <label for="players">Nombre de joueurs</label>
+        <input id="players" type="number" min="6" max="20" placeholder="Ex. 12">
       </div>
       <p class="hint position-hint">Important : compte toutes les places du cercle, même celles devenues des tombes. Les joueurs morts ne déplacent pas les positions.</p>
 
@@ -34,17 +28,24 @@
         <p class="repere-title">Repère du cercle</p>
 
         <div class="circle-summary">
-          <span class="yellow-summary">0 — Manchot jaune</span>
-          <span class="red-summary">Pirate rouge : <strong id="red-label">Non placé</strong></span>
+          <span class="yellow-summary">0 — Manchot jaune / Moi</span>
+          <span class="mine-summary">Ma place : <strong id="mine-label">Non placée</strong></span>
+          <span class="red-summary">Destinataire — Pirate rouge : <strong id="red-label">Non placé</strong></span>
+        </div>
+
+        <div class="marker-tools">
+          <button class="marker-button mine active" type="button" data-marker="mine">Placer le manchot jaune / moi</button>
+          <button class="marker-button red" type="button" data-marker="red">Placer le pirate rouge / destinataire</button>
         </div>
 
         <div class="circle-wrap">
           <div id="circle" class="circle" aria-label="Cercle des joueurs"></div>
         </div>
 
-        <input id="yellow" type="hidden" value="1">
+        <input id="position" type="hidden" value="">
+        <input id="yellow" type="hidden" value="">
         <input id="red" type="hidden" value="">
-        <p class="hint">Le manchot jaune est toujours en 0. Clique sur une place pour y mettre le pirate rouge : elle définira automatiquement la rotation A, B, C…</p>
+        <p class="hint">Place d’abord le manchot jaune sur ta place. Puis place le pirate rouge sur la personne à qui tu fais passer le message.</p>
       </div>
 
       <div class="field">

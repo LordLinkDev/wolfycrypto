@@ -16,11 +16,13 @@ const copyButton = document.querySelector('#copy');
 const output = document.querySelector('#output');
 const circle = document.querySelector('#circle');
 const redLabel = document.querySelector('#red-label');
+const mineLabel = document.querySelector('#mine-label');
+const markerButtons = document.querySelectorAll('.marker-button');
 const coupleFields = document.querySelector('#couple-fields');
 const voyantFields = document.querySelector('#voyant-fields');
 const mentalisteFields = document.querySelector('#mentaliste-fields');
 
-let selectedMarker = 'yellow';
+let selectedMarker = 'mine';
 
 function toggleFields(check, fields) {
   check.addEventListener('change', () => fields.classList.toggle('hidden', !check.checked));
@@ -90,10 +92,10 @@ function generate() {
   const words = camp === 'villageois' ? 1 : camp === 'loupgarou' ? 2 : 3;
   const campName = camp === 'villageois' ? 'Villageois' : camp === 'loupgarou' ? 'Loup-Garou' : 'Rôle solitaire';
   const instructions = [
-    `Repères : manchot jaune = 0, pirate rouge = place ${red} (${redLetter}).`,
+    `Manchot jaune / toi : place ${position} = 0.`,
+    `Pirate rouge / destinataire : place ${red} (${redLetter}).`,
     `Important : compte toutes les places du cercle, y compris celles devenues des tombes.`,
-    `Ta place réelle est ${position}, donc tu es sur la lettre ${ownLetter}.`,
-    `Rotation : place-toi comme si le manchot jaune était le départ, puis avance vers sa droite : 0, A, B, C…`,
+    `Rotation : pars de ta place, puis avance vers ta droite : 0, A, B, C…`,
     `Écris exactement ${words} mot${words > 1 ? 's' : ''}.`
   ];
 
@@ -105,10 +107,10 @@ function generate() {
       return;
     }
 
-    const letterDistance = clockwiseDistance(yellow, partner, players);
+    const letterDistance = clockwiseDistance(position, partner, players);
     const letter = numberToLetter(letterDistance);
     instructions.push(`Couple : fais commencer le premier mot par ${letter}.`);
-    instructions.push(`Cette lettre correspond au partenaire situé ${letterDistance} place${letterDistance > 1 ? 's' : ''} à droite du manchot jaune.`);
+    instructions.push(`Cette lettre correspond à ton partenaire depuis ta place en partant vers ta droite.`);
   } else {
     instructions.push('Couple : aucune information de partenaire.');
   }
@@ -122,7 +124,7 @@ function generate() {
       return;
     }
 
-    const letterDistance = clockwiseDistance(yellow, target, players);
+    const letterDistance = clockwiseDistance(position, target, players);
     const targetLetter = numberToLetter(letterDistance);
     const roleInitialLetter = roleInitial(role);
     instructions.push(`Voyante : fais commencer le deuxième mot par ${targetLetter}, puis utilise l’initiale ${roleInitialLetter} pour le rôle ${role}.`);
@@ -136,7 +138,7 @@ function generate() {
       return;
     }
 
-    const letterDistance = clockwiseDistance(yellow, target, players);
+    const letterDistance = clockwiseDistance(position, target, players);
     const targetLetter = numberToLetter(letterDistance);
     const result = mentalResultInput.value;
     const punctuation = result === 'mechant' ? 'un point .' : result === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
@@ -152,7 +154,6 @@ function generate() {
 function buildCircle() {
   const players = Math.max(6, Math.min(20, Number(playersInput.value) || 12));
   circle.innerHTML = '';
-  yellowInput.value = '1';
 
   for (let index = 1; index <= players; index++) {
     const seat = document.createElement('button');
@@ -165,7 +166,8 @@ function buildCircle() {
     seat.style.left = `${50 + Math.cos(angle) * radius}%`;
     seat.style.top = `${50 + Math.sin(angle) * radius}%`;
 
-    const relative = index - 1;
+    const mine = Number(positionInput.value);
+    const relative = ((index - mine) + players) % players;
     const code = relative === 0 ? '0' : numberToLetter(relative);
     seat.innerHTML = `<span class="seat-code">${code}</span><span class="seat-number">${index}</span>`;
     seat.title = `${code} — place réelle ${index}`;
@@ -178,24 +180,43 @@ function buildCircle() {
 }
 
 function placeRed(index) {
-  if (index === 1) {
-    output.textContent = 'Le pirate rouge doit occuper une place différente du manchot jaune.';
-    copyButton.disabled = true;
-    return;
+  if (selectedMarker === 'mine') {
+    if (index === Number(redInput.value)) {
+      redInput.value = '';
+      redLabel.textContent = 'Non placé';
+    }
+    positionInput.value = String(index);
+    yellowInput.value = String(index);
+    mineLabel.textContent = `Place ${index} — 0`;
+  } else {
+    if (index === Number(positionInput.value)) {
+      output.textContent = 'Le pirate rouge doit représenter une personne différente de toi.';
+      copyButton.disabled = true;
+      return;
+    }
+    redInput.value = String(index);
+    const letterDistance = clockwiseDistance(Number(positionInput.value), index, Number(playersInput.value));
+    redLabel.textContent = `Place ${index} — ${numberToLetter(letterDistance)}`;
   }
-  redInput.value = String(index);
-  redLabel.textContent = `Place ${index} — ${numberToLetter(index - 1)}`;
-  updateCircleSelections();
+  buildCircle();
+}
+
+for (const button of markerButtons) {
+  button.addEventListener('click', () => {
+    selectedMarker = button.dataset.marker;
+    markerButtons.forEach(item => item.classList.toggle('active', item === button));
+  });
 }
 
 function updateCircleSelections() {
   const red = Number(redInput.value);
+  const mine = Number(positionInput.value);
 
   circle.querySelectorAll('.seat').forEach(seat => {
     const index = Number(seat.dataset.seat);
-    seat.classList.toggle('yellow', index === 1);
+    seat.classList.toggle('yellow', index === mine);
     seat.classList.toggle('red', index === red);
-    seat.classList.toggle('mine', index === Number(positionInput.value));
+    seat.classList.toggle('mine', index === mine);
   });
 }
 
@@ -204,6 +225,10 @@ playersInput.addEventListener('change', () => {
   if (Number(redInput.value) > players) {
     redInput.value = '';
     redLabel.textContent = 'Non placé';
+  }
+  if (Number(positionInput.value) > players) {
+    positionInput.value = '';
+    mineLabel.textContent = 'Non placée';
   }
   buildCircle();
 });

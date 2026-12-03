@@ -333,6 +333,38 @@ pre {
   color: #babed3;
 }
 
+.marker-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.marker-button {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(7, 8, 17, .55);
+  color: var(--muted);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.marker-button.mine.active {
+  border-color: rgba(170, 176, 255, .55);
+  background: rgba(119, 124, 247, .14);
+  color: var(--accent-2);
+}
+
+.marker-button.red.active {
+  border-color: rgba(255, 122, 134, .55);
+  background: rgba(255, 122, 134, .12);
+  color: #ffc1c7;
+}
+
+.mine-summary strong { color: var(--accent-2); }
+
 @media (max-width: 520px) {
   .shell { width: min(100% - 22px, 680px); padding: 28px 0; }
   .panel { padding: 16px; }
@@ -341,4 +373,5 @@ pre {
   .circle { width: min(290px, 82vw); }
   .seat { width: 40px; height: 40px; }
   .circle-summary { flex-direction: column; }
+  .marker-tools { grid-template-columns: 1fr; }
 }
