@@ -16,13 +16,12 @@ const copyButton = document.querySelector('#copy');
 const output = document.querySelector('#output');
 const circle = document.querySelector('#circle');
 const redLabel = document.querySelector('#red-label');
-const mineLabel = document.querySelector('#mine-label');
-const markerButtons = document.querySelectorAll('.marker-button');
 const coupleFields = document.querySelector('#couple-fields');
 const voyantFields = document.querySelector('#voyant-fields');
 const mentalisteFields = document.querySelector('#mentaliste-fields');
 
-let selectedMarker = 'mine';
+positionInput.value = '1';
+yellowInput.value = '1';
 
 function toggleFields(check, fields) {
   check.addEventListener('change', () => fields.classList.toggle('hidden', !check.checked));
@@ -36,8 +35,8 @@ function validSeat(value, players) {
   return Number.isInteger(value) && value >= 1 && value <= players;
 }
 
-function clockwiseDistance(yellow, target, players) {
-  return ((target - yellow) + players) % players;
+function clockwiseDistance(from, target, players) {
+  return ((target - from) + players) % players;
 }
 
 function numberToLetter(distance) {
@@ -61,41 +60,28 @@ function roleInitial(role) {
 function generate() {
   const camp = campInput.value;
   const players = Number(playersInput.value);
-  const position = Number(positionInput.value);
-  const yellow = Number(yellowInput.value);
   const red = Number(redInput.value);
 
-  if (!validSeat(position, players) || !validSeat(yellow, players) || !validSeat(red, players)) {
-    output.textContent = 'Renseigne une place valide pour toi, le manchot jaune et le pirate rouge.';
+  if (!validSeat(red, players)) {
+    output.textContent = 'Place le pirate rouge sur une place du cercle.';
     copyButton.disabled = true;
     return;
   }
 
-  if (yellow === red) {
-    output.textContent = 'Le manchot jaune et le pirate rouge doivent occuper deux places différentes.';
+  if (red === 1) {
+    output.textContent = 'Le pirate rouge représente une autre personne que toi.';
     copyButton.disabled = true;
     return;
   }
 
-  const yellowToRedDistance = clockwiseDistance(yellow, red, players);
-  if (yellowToRedDistance === 0) {
-    output.textContent = 'Les repères ne peuvent pas être sur la même place.';
-    copyButton.disabled = true;
-    return;
-  }
-
-  const ownDistance = clockwiseDistance(yellow, position, players);
-  const ownLetter = numberToLetter(ownDistance);
-  const redDistance = yellowToRedDistance;
-  const redLetter = numberToLetter(redDistance);
-
+  const redLetter = numberToLetter(red - 1);
   const words = camp === 'villageois' ? 1 : camp === 'loupgarou' ? 2 : 3;
   const campName = camp === 'villageois' ? 'Villageois' : camp === 'loupgarou' ? 'Loup-Garou' : 'Rôle solitaire';
   const instructions = [
-    `Manchot jaune / toi : place ${position} = 0.`,
-    `Pirate rouge / destinataire : place ${red} (${redLetter}).`,
-    `Important : compte toutes les places du cercle, y compris celles devenues des tombes.`,
-    `Rotation : pars de ta place, puis avance vers ta droite : 0, A, B, C…`,
+    'Manchot jaune / toi : toujours sur la place 0.',
+    `Pirate rouge / destinataire : place réelle ${red} (${redLetter}).`,
+    'Important : compte toutes les places du cercle, y compris celles devenues des tombes.',
+    'Rotation : pars du manchot jaune et avance vers sa droite : 0, A, B, C…',
     `Écris exactement ${words} mot${words > 1 ? 's' : ''}.`
   ];
 
@@ -106,11 +92,8 @@ function generate() {
       copyButton.disabled = true;
       return;
     }
-
-    const letterDistance = clockwiseDistance(position, partner, players);
-    const letter = numberToLetter(letterDistance);
+    const letter = numberToLetter(partner - 1);
     instructions.push(`Couple : fais commencer le premier mot par ${letter}.`);
-    instructions.push(`Cette lettre correspond à ton partenaire depuis ta place en partant vers ta droite.`);
   } else {
     instructions.push('Couple : aucune information de partenaire.');
   }
@@ -123,11 +106,8 @@ function generate() {
       copyButton.disabled = true;
       return;
     }
-
-    const letterDistance = clockwiseDistance(position, target, players);
-    const targetLetter = numberToLetter(letterDistance);
-    const roleInitialLetter = roleInitial(role);
-    instructions.push(`Voyante : fais commencer le deuxième mot par ${targetLetter}, puis utilise l’initiale ${roleInitialLetter} pour le rôle ${role}.`);
+    const targetLetter = numberToLetter(target - 1);
+    instructions.push(`Voyante : commence le deuxième mot par ${targetLetter} et utilise l’initiale ${roleInitial(role)} pour le rôle ${role}.`);
   }
 
   if (mentalisteInput.checked) {
@@ -137,13 +117,10 @@ function generate() {
       copyButton.disabled = true;
       return;
     }
-
-    const letterDistance = clockwiseDistance(position, target, players);
-    const targetLetter = numberToLetter(letterDistance);
-    const result = mentalResultInput.value;
-    const punctuation = result === 'mechant' ? 'un point .' : result === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
-    instructions.push(`Mentaliste : fais commencer le dernier mot par ${targetLetter}.`);
-    instructions.push(`Résultat mentaliste : termine toute la phrase avec ${punctuation}.`);
+    const targetLetter = numberToLetter(target - 1);
+    const punctuation = mentalResultInput.value === 'mechant' ? 'un point .' : mentalResultInput.value === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
+    instructions.push(`Mentaliste : commence le dernier mot par ${targetLetter}.`);
+    instructions.push(`Résultat : termine toute la phrase avec ${punctuation}.`);
   }
 
   instructions.push(`Camp principal : ${campName}.`);
@@ -162,16 +139,12 @@ function buildCircle() {
     seat.dataset.seat = String(index);
 
     const angle = ((index - 1) / players) * Math.PI * 2 - Math.PI / 2;
-    const radius = 42;
-    seat.style.left = `${50 + Math.cos(angle) * radius}%`;
-    seat.style.top = `${50 + Math.sin(angle) * radius}%`;
+    seat.style.left = `${50 + Math.cos(angle) * 42}%`;
+    seat.style.top = `${50 + Math.sin(angle) * 42}%`;
 
-    const mine = Number(positionInput.value);
-    const relative = ((index - mine) + players) % players;
-    const code = relative === 0 ? '0' : numberToLetter(relative);
+    const code = index === 1 ? '0' : numberToLetter(index - 1);
     seat.innerHTML = `<span class="seat-code">${code}</span><span class="seat-number">${index}</span>`;
     seat.title = `${code} — place réelle ${index}`;
-
     seat.addEventListener('click', () => placeRed(index));
     circle.appendChild(seat);
   }
@@ -180,43 +153,23 @@ function buildCircle() {
 }
 
 function placeRed(index) {
-  if (selectedMarker === 'mine') {
-    if (index === Number(redInput.value)) {
-      redInput.value = '';
-      redLabel.textContent = 'Non placé';
-    }
-    positionInput.value = String(index);
-    yellowInput.value = String(index);
-    mineLabel.textContent = `Place ${index} — 0`;
-  } else {
-    if (index === Number(positionInput.value)) {
-      output.textContent = 'Le pirate rouge doit représenter une personne différente de toi.';
-      copyButton.disabled = true;
-      return;
-    }
-    redInput.value = String(index);
-    const letterDistance = clockwiseDistance(Number(positionInput.value), index, Number(playersInput.value));
-    redLabel.textContent = `Place ${index} — ${numberToLetter(letterDistance)}`;
+  if (index === 1) {
+    output.textContent = 'Le pirate rouge représente une autre personne que toi.';
+    copyButton.disabled = true;
+    return;
   }
-  buildCircle();
-}
 
-for (const button of markerButtons) {
-  button.addEventListener('click', () => {
-    selectedMarker = button.dataset.marker;
-    markerButtons.forEach(item => item.classList.toggle('active', item === button));
-  });
+  redInput.value = String(index);
+  redLabel.textContent = `Place ${index} — ${numberToLetter(index - 1)}`;
+  updateCircleSelections();
 }
 
 function updateCircleSelections() {
   const red = Number(redInput.value);
-  const mine = Number(positionInput.value);
-
   circle.querySelectorAll('.seat').forEach(seat => {
     const index = Number(seat.dataset.seat);
-    seat.classList.toggle('yellow', index === mine);
+    seat.classList.toggle('yellow', index === 1);
     seat.classList.toggle('red', index === red);
-    seat.classList.toggle('mine', index === mine);
   });
 }
 
@@ -226,13 +179,8 @@ playersInput.addEventListener('change', () => {
     redInput.value = '';
     redLabel.textContent = 'Non placé';
   }
-  if (Number(positionInput.value) > players) {
-    positionInput.value = '';
-    mineLabel.textContent = 'Non placée';
-  }
   buildCircle();
 });
-positionInput.addEventListener('input', updateCircleSelections);
 
 buildCircle();
 generateButton.addEventListener('click', generate);
