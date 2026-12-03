@@ -13,60 +13,91 @@
       <div class="brand-mark" aria-hidden="true">C</div>
       <div>
         <p class="eyebrow">CRYPTOWOLF</p>
-        <h1>Code de rôle</h1>
+        <h1>Planificateur de message</h1>
       </div>
     </header>
 
-    <section class="tabs" aria-label="Mode">
-      <button class="tab active" type="button" data-tab="encode">Coder</button>
-      <button class="tab" type="button" data-tab="decode">Décoder</button>
-    </section>
-
-    <section class="panel" id="encode-panel">
+    <section class="panel">
       <div class="field">
-        <label for="role">Rôle secret</label>
-        <select id="role">
-          <option value="villageois">Villageois — 1 phrase</option>
-          <option value="loupgarou">Loup-Garou — 2 phrases</option>
-          <option value="solo">Solo — 3 phrases</option>
+        <label for="camp">Camp principal</label>
+        <select id="camp">
+          <option value="villageois">Villageois — 1 mot</option>
+          <option value="loupgarou">Loup-Garou — 2 mots</option>
+          <option value="solitaire">Rôle solitaire — 3 mots</option>
         </select>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="position">Ta position au cercle</label>
+          <input id="position" type="number" min="1" max="20" placeholder="Ex. 4">
+        </div>
+        <div class="field">
+          <label for="players">Nombre de joueurs</label>
+          <input id="players" type="number" min="6" max="20" placeholder="Ex. 12">
+        </div>
       </div>
 
       <label class="check-field">
         <input id="couple" type="checkbox">
-        <span>Je suis en couple — terminer par un point</span>
+        <span>Je suis en couple</span>
       </label>
 
-      <div class="field">
-        <label for="message">Phrase naturelle</label>
-        <textarea id="message" rows="5" placeholder="Exemple : Je suis prêt pour le prochain tour."></textarea>
+      <div id="couple-fields" class="hidden subpanel">
+        <div class="field">
+          <label for="partner">Position de ton partenaire</label>
+          <input id="partner" type="number" min="1" max="20" placeholder="Ex. 9">
+        </div>
+        <p class="hint">A = joueur juste à ta droite, B = deuxième joueur à ta droite, etc.</p>
       </div>
 
-      <button id="encode" class="primary" type="button">Générer le message</button>
-    </section>
+      <label class="check-field">
+        <input id="voyant" type="checkbox">
+        <span>Je suis le voyant et j’ai inspecté quelqu’un</span>
+      </label>
 
-    <section class="panel hidden" id="decode-panel">
-      <div class="field">
-        <label for="received">Message reçu</label>
-        <textarea id="received" rows="5" placeholder="Colle ici la phrase à analyser..."></textarea>
+      <div id="voyant-fields" class="hidden subpanel">
+        <div class="grid">
+          <div class="field">
+            <label for="voyant-target">Position inspectée</label>
+            <input id="voyant-target" type="number" min="1" max="20" placeholder="Ex. 7">
+          </div>
+          <div class="field">
+            <label for="voyant-role">Rôle observé</label>
+            <input id="voyant-role" type="text" placeholder="Ex. Loup-Garou">
+          </div>
+        </div>
       </div>
 
-      <button id="decode" class="secondary" type="button">Analyser le rôle</button>
+      <label class="check-field">
+        <input id="mentaliste" type="checkbox">
+        <span>Je suis le mentaliste</span>
+      </label>
+
+      <div id="mentaliste-fields" class="hidden subpanel">
+        <div class="field">
+          <label for="mental-result">Résultat sur la cible</label>
+          <select id="mental-result">
+            <option value="mechant">Méchant</option>
+            <option value="gentil">Non-méchant / gentil</option>
+            <option value="incertain">Résultat incertain</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mental-target">Position de la cible</label>
+          <input id="mental-target" type="number" min="1" max="20" placeholder="Ex. 6">
+        </div>
+      </div>
+
+      <button id="generate" class="primary" type="button">Générer les instructions</button>
     </section>
 
     <section class="result" aria-live="polite">
       <div class="result-head">
-        <span>Résultat</span>
+        <span>Instructions à écrire</span>
         <button id="copy" type="button" disabled>Copier</button>
       </div>
-      <pre id="output">Choisis un rôle pour générer ton message.</pre>
-    </section>
-
-    <section class="legend">
-      <p><strong>Villageois</strong> — 1 phrase</p>
-      <p><strong>Loup-Garou</strong> — 2 phrases</p>
-      <p><strong>Solo</strong> — 3 phrases</p>
-      <p><strong>Couple</strong> — se termine par un point</p>
+      <pre id="output">Complète les informations puis génère ton message.</pre>
     </section>
   </main>
 

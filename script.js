@@ -1,103 +1,149 @@
-const roleInput = document.querySelector('#role');
+const campInput = document.querySelector('#camp');
+const positionInput = document.querySelector('#position');
+const playersInput = document.querySelector('#players');
 const coupleInput = document.querySelector('#couple');
-const messageInput = document.querySelector('#message');
-const receivedInput = document.querySelector('#received');
-const encodeButton = document.querySelector('#encode');
-const decodeButton = document.querySelector('#decode');
+const partnerInput = document.querySelector('#partner');
+const voyantInput = document.querySelector('#voyant');
+const voyantTargetInput = document.querySelector('#voyant-target');
+const voyantRoleInput = document.querySelector('#voyant-role');
+const mentalisteInput = document.querySelector('#mentaliste');
+const mentalResultInput = document.querySelector('#mental-result');
+const mentalTargetInput = document.querySelector('#mental-target');
+const generateButton = document.querySelector('#generate');
 const copyButton = document.querySelector('#copy');
 const output = document.querySelector('#output');
 
-const tabs = document.querySelectorAll('.tab');
-const encodePanel = document.querySelector('#encode-panel');
-const decodePanel = document.querySelector('#decode-panel');
+const coupleFields = document.querySelector('#couple-fields');
+const voyantFields = document.querySelector('#voyant-fields');
+const mentalisteFields = document.querySelector('#mentaliste-fields');
 
-function cleanText(text) {
-  return text.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/g, '').trim();
+function toggleFields(check, fields) {
+  check.addEventListener('change', () => fields.classList.toggle('hidden', !check.checked));
 }
 
-function splitWords(text, count) {
-  const words = text.split(' ');
-  if (words.length <= count) {
-    const extras = ['Je suis là.', 'Je reste attentif.', 'Je suis prêt.'];
-    const lines = words.length ? [words.join(' ')] : ['Je suis là'];
-    while (lines.length < count) lines.push(extras[lines.length]);
-    return lines;
-  }
+toggleFields(coupleInput, coupleFields);
+toggleFields(voyantInput, voyantFields);
+toggleFields(mentalisteInput, mentalisteFields);
 
-  const lines = [];
-  let start = 0;
-  for (let index = 0; index < count; index++) {
-    const remaining = count - index;
-    const size = Math.ceil((words.length - start) / remaining);
-    lines.push(words.slice(start, start + size).join(' '));
-    start += size;
-  }
-  return lines;
+function numberToLetter(distance) {
+  if (distance < 0) return null;
+  if (distance < 26) return String.fromCharCode(65 + distance);
+  return String(distance).split('').join('-');
 }
 
-function encodeText() {
-  const role = roleInput.value;
-  const couple = coupleInput.checked;
-  const text = cleanText(messageInput.value);
+function clockwiseDistance(from, to, players) {
+  return ((to - from) + players) % players;
+}
 
-  if (!text) {
-    output.textContent = 'Écris une phrase naturelle avant de générer.';
+function roleInitial(role) {
+  const cleaned = role.trim().toUpperCase();
+  if (!cleaned) return null;
+  const initials = {
+    'VILLAGEOIS': 'V', 'LOUP-GAROU': 'L', 'LOUP GAROU': 'L',
+    'VOYANTE': 'W', 'VOYANT': 'W', 'SORCIERE': 'S', 'GARDE': 'G',
+    'CHASSEUR': 'C', 'CUPIDON': 'C', 'JUGE': 'J', 'IDIOT': 'I',
+    'SOLITAIRE': 'O', 'MENTALISTE': 'M', 'RENARD': 'R'
+  };
+  return initials[cleaned] || cleaned[0];
+}
+
+function validCirclePosition(value, players) {
+  return Number.isInteger(value) && value >= 1 && value <= players;
+}
+
+function generate() {
+  const camp = campInput.value;
+  const position = Number(positionInput.value);
+  const players = Number(playersInput.value);
+
+  if (!validCirclePosition(position, players)) {
+    output.textContent = `Donne une position valide entre 1 et ${players || 20} et indique le nombre de joueurs.`;
     copyButton.disabled = true;
     return;
   }
 
-  const sentenceCount = role === 'villageois' ? 1 : role === 'loupgarou' ? 2 : 3;
-  const sentences = splitWords(text, sentenceCount);
-  let generated = sentences.join('. ') + (couple ? '.' : '');
+  const words = camp === 'villageois' ? 1 : camp === 'loupgarou' ? 2 : 3;
+  const campName = camp === 'villageois' ? 'Villageois' : camp === 'loupgarou' ? 'Loup-Garou' : 'Rôle solitaire';
 
-  if (couple) generated = generated.replace(/[.!?]+$/, '.');
+  const instructions = [
+    `Écris exactement ${words} mot${words > 1 ? 's' : ''} dans ton message.`,
+    `Commence avec une majuscule naturelle; reste dans une phrase courte pour ne pas attirer l’attention.`
+  ];
 
-  output.textContent = generated;
-  copyButton.disabled = false;
-}
+  if (coupleInput.checked) {
+    const partner = Number(partnerInput.value);
+    if (!validCirclePosition(partner, players)) {
+      output.textContent = 'Indique la position valide de ton partenaire dans le cercle.';
+      copyButton.disabled = true;
+      return;
+    }
 
-function countSentences(text) {
-  const trimmed = text.trim();
-  if (!trimmed) return 0;
-  const matches = trimmed.match(/[^.!?]+(?:[.!?]+|$)/g);
-  return matches ? matches.filter(part => part.replace(/[.!?\s]/g, '').length > 0).length : 0;
-}
+    const distance = clockwiseDistance(position, partner, players);
+    if (distance === 0) {
+      output.textContent = 'Tu ne peux pas être ton propre partenaire.';
+      copyButton.disabled = true;
+      return;
+    }
 
-function decodeText() {
-  const text = receivedInput.value.trim();
-  if (!text) {
-    output.textContent = 'Colle un message avant de l’analyser.';
-    copyButton.disabled = true;
-    return;
+    const letter = numberToLetter(distance - 1);
+    instructions.push(`Couple : ton partenaire est ${distance} place${distance > 1 ? 's' : ''} à ta droite.`);
+    instructions.push(`Fais commencer le premier mot par la lettre ${letter}.`);
+  } else {
+    instructions.push('Couple : aucun partenaire.');
   }
 
-  const sentenceCount = countSentences(text);
-  let role;
-  if (sentenceCount === 1) role = 'Villageois';
-  else if (sentenceCount === 2) role = 'Loup-Garou';
-  else if (sentenceCount >= 3) role = 'Solo';
-  else role = 'Rôle indéterminé';
+  if (voyantInput.checked) {
+    const target = Number(voyantTargetInput.value);
+    const role = voyantRoleInput.value.trim();
+    if (!validCirclePosition(target, players) || !role) {
+      output.textContent = 'Indique la position inspectée et le rôle observé.';
+      copyButton.disabled = true;
+      return;
+    }
 
-  const isCouple = /\.$/.test(text);
-  output.textContent = `Rôle probable : ${role}\nCouple : ${isCouple ? 'Oui (terminé par un point)' : 'Non'}\nAnalyse : ${sentenceCount} phrase${sentenceCount > 1 ? 's' : ''}`;
+    const distance = clockwiseDistance(position, target, players);
+    if (distance === 0) {
+      output.textContent = 'La voyante ne peut pas inspecter sa propre position.';
+      copyButton.disabled = true;
+      return;
+    }
+
+    const targetLetter = numberToLetter(distance - 1);
+    const roleInitialLetter = roleInitial(role);
+    const wordSlot = words >= 2 ? 'le deuxième mot' : 'la deuxième lettre du premier mot';
+    instructions.push(`Voyante : la cible est ${distance} place${distance > 1 ? 's' : ''} à ta droite (${targetLetter}).`);
+    instructions.push(`Commence ${wordSlot} par la lettre ${targetLetter}. Utilise ensuite/à côté l’initiale ${roleInitialLetter} pour le rôle ${role}.`);
+  }
+
+  if (mentalisteInput.checked) {
+    const result = mentalResultInput.value;
+    const target = Number(mentalTargetInput.value);
+    if (!validCirclePosition(target, players)) {
+      output.textContent = 'Indique la position de la cible du mentaliste.';
+      copyButton.disabled = true;
+      return;
+    }
+
+    const distance = clockwiseDistance(position, target, players);
+    if (distance === 0) {
+      output.textContent = 'Le mentaliste ne peut pas cibler sa propre position.';
+      copyButton.disabled = true;
+      return;
+    }
+
+    const targetLetter = numberToLetter(distance - 1);
+    const mentalPunctuation = result === 'mechant' ? 'un point .' : result === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
+    const wordSlot = words >= 3 ? 'le troisième mot' : 'la lettre restante du dernier mot';
+    instructions.push(`Mentaliste : la cible est ${distance} place${distance > 1 ? 's' : ''} à ta droite (${targetLetter}).`);
+    instructions.push(`Commence ${wordSlot} par la lettre ${targetLetter}. Termine aussi toute la phrase avec ${mentalPunctuation}.`);
+  }
+
+  instructions.push(`Camp principal : ${campName}.`);
+  output.textContent = instructions.join('\n');
   copyButton.disabled = false;
 }
 
-for (const tab of tabs) {
-  tab.addEventListener('click', () => {
-    tabs.forEach(item => item.classList.toggle('active', item === tab));
-    const decoding = tab.dataset.tab === 'decode';
-    encodePanel.classList.toggle('hidden', decoding);
-    decodePanel.classList.toggle('hidden', !decoding);
-    output.textContent = decoding
-      ? 'Colle un message reçu pour l’analyser.'
-      : 'Choisis un rôle pour générer ton message.';
-    copyButton.disabled = true;
-  });
-}
-
-encodeButton.addEventListener('click', encodeText);
-decodeButton.addEventListener('click', decodeText);
+generateButton.addEventListener('click', generate);
 copyButton.addEventListener('click', async () => {
   await navigator.clipboard.writeText(output.textContent);
   copyButton.textContent = 'Copié !';
