@@ -41,13 +41,8 @@ const generateButton = document.querySelector('#generate-phrase');
 const copyButton = document.querySelector('#copy-phrase');
 const output = document.querySelector('#phrase-output');
 const tableBody = document.querySelector('#role-table');
-const roleList = document.querySelector('#role-list');
-const resetButton = document.querySelector('#reset-table');
 
 function roleFor(start, punctuation) {
-  const key = `${start}|${punctuation}`;
-  const saved = localStorage.getItem(key);
-  if (saved) return saved;
   const values = defaults[start] || defaults.Bon;
   const index = punctuation === '.' ? 0 : punctuation === '?' ? 1 : 2;
   return values[index];
@@ -56,32 +51,17 @@ function roleFor(start, punctuation) {
 for (const start of starts) {
   const row = document.createElement('tr');
   row.innerHTML = `<th>${start}</th>`;
+
   for (const punctuation of ['.', '?', '!']) {
     const cell = document.createElement('td');
-    const select = document.createElement('select');
-    select.className = 'table-role-select';
-
-    for (const role of roles) {
-      const option = document.createElement('option');
-      option.value = role;
-      option.textContent = role;
-      select.appendChild(option);
-    }
-
-    select.value = roleFor(start, punctuation);
-    select.dataset.start = start;
-    select.dataset.punctuation = punctuation;
-    select.addEventListener('change', () => {
-      localStorage.setItem(`${start}|${punctuation}`, select.value);
-    });
-
-    cell.appendChild(select);
+    cell.textContent = roleFor(start, punctuation);
+    cell.dataset.start = start;
+    cell.dataset.punctuation = punctuation;
     row.appendChild(cell);
   }
+
   tableBody.appendChild(row);
 }
-
-roleList.innerHTML = `<p class="role-count">${roles.length} rôles de base</p>` + roles.map(role => `<span>${role}</span>`).join('');
 
 function generatePhrase() {
   const start = startSelect.value;
@@ -107,24 +87,10 @@ copyButton.addEventListener('click', async () => {
   setTimeout(() => { copyButton.textContent = 'Copier'; }, 1200);
 });
 
-for (const select of tableBody.querySelectorAll('.table-role-select')) {
-  select.addEventListener('change', () => {
-    const start = select.closest('tr').querySelector('th').textContent;
-    startSelect.value = start;
-    punctuationSelect.value = select.dataset.punctuation;
-  });
-}
-
-if (resetButton) {
-  resetButton.addEventListener('click', () => {
-    for (const start of starts) {
-      for (const punctuation of ['.', '?', '!']) {
-        localStorage.removeItem(`${start}|${punctuation}`);
-      }
-    }
-
-    tableBody.querySelectorAll('.table-role-select').forEach(select => {
-      select.value = roleFor(select.dataset.start, select.dataset.punctuation);
-    });
+for (const cell of tableBody.querySelectorAll('td')) {
+  cell.addEventListener('click', () => {
+    startSelect.value = cell.dataset.start;
+    punctuationSelect.value = cell.dataset.punctuation;
+    generatePhrase();
   });
 }

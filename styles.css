@@ -424,15 +424,6 @@ th { color: var(--accent-2); background: rgba(119, 124, 247, .08); }
 
 td { background: rgba(7, 8, 17, .38); }
 
-.table-role-select {
-  height: 38px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  text-align: center;
-  font-size: 12px;
-}
-
 .role-list {
   display: flex;
   flex-wrap: wrap;
