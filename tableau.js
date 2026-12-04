@@ -1,21 +1,20 @@
 const starts = ['Bon', 'Bah', 'Ah', 'Alors', 'Du coup', 'Donc', 'Ben'];
 
 const roles = [
-  'Villageois', 'Loup-Garou', 'Voyante', 'Sorcière', 'Chasseur', 'Cupidon',
-  'Garde', 'Petite fille', 'Corbeau', 'Idiote du village', 'Mercenaire',
-  'Rat infecté', 'Rumpelstiltskin', 'Chaperon rouge', 'Chaperon bleu',
-  'Chaperon rose', 'Pillard', 'Pyromancien', 'Héritier', 'Mentaliste',
-  'Nécromancien', 'Fossoyeur', 'Dictateur', 'Solitaire'
+  'Villageois', 'Voyante', 'Sorcière', 'Petite fille', 'Chasseur', 'Garde',
+  'Cupidon', 'Mentaliste', 'Nécromancien', 'Fossoyeur', 'Dictateur',
+  'Chaperon rouge', 'Pyromancien', 'Héritier',
+  'Loup-Garou', 'Mercenaire', 'Rat infecté'
 ];
 
 const defaults = {
   'Bon': ['Villageois', 'Loup-Garou', 'Voyante'],
   'Bah': ['Sorcière', 'Chasseur', 'Cupidon'],
-  'Ah': ['Garde', 'Petite fille', 'Corbeau'],
-  'Alors': ['Idiote du village', 'Mercenaire', 'Rat infecté'],
-  'Du coup': ['Rumpelstiltskin', 'Pyromancien', 'Mentaliste'],
-  'Donc': ['Héritier', 'Nécromancien', 'Fossoyeur'],
-  'Ben': ['Dictateur', 'Solitaire', 'Villageois']
+  'Ah': ['Garde', 'Petite fille', 'Mentaliste'],
+  'Alors': ['Héritier', 'Mercenaire', 'Rat infecté'],
+  'Du coup': ['Chaperon rouge', 'Pyromancien', 'Villageois'],
+  'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur'],
+  'Ben': ['Loup-Garou', 'Villageois', 'Villageois']
 };
 
 const startSelect = document.querySelector('#start');
@@ -26,6 +25,7 @@ const copyButton = document.querySelector('#copy-phrase');
 const output = document.querySelector('#phrase-output');
 const tableBody = document.querySelector('#role-table');
 const roleList = document.querySelector('#role-list');
+const resetButton = document.querySelector('#reset-table');
 
 function roleFor(start, punctuation) {
   const key = `${start}|${punctuation}`;
@@ -64,7 +64,7 @@ for (const start of starts) {
   tableBody.appendChild(row);
 }
 
-roleList.innerHTML = roles.map(role => `<span>${role}</span>`).join('');
+roleList.innerHTML = `<p class="role-count">${roles.length} rôles de base</p>` + roles.map(role => `<span>${role}</span>`).join('');
 
 function generatePhrase() {
   const start = startSelect.value;
@@ -95,5 +95,19 @@ for (const select of tableBody.querySelectorAll('.table-role-select')) {
     const start = select.closest('tr').querySelector('th').textContent;
     startSelect.value = start;
     punctuationSelect.value = select.dataset.punctuation;
+  });
+}
+
+if (resetButton) {
+  resetButton.addEventListener('click', () => {
+    for (const start of starts) {
+      for (const punctuation of ['.', '?', '!']) {
+        localStorage.removeItem(`${start}|${punctuation}`);
+      }
+    }
+
+    tableBody.querySelectorAll('.table-role-select').forEach(select => {
+      select.value = roleFor(select.dataset.start, select.dataset.punctuation);
+    });
   });
 }

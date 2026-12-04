@@ -448,6 +448,16 @@ td { background: rgba(7, 8, 17, .38); }
   font-size: 12px;
 }
 
+.role-count {
+  width: 100%;
+  margin: 0 0 4px;
+  color: var(--accent-2);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.table-card .secondary { margin: 0 0 10px; }
+
 @media (max-width: 520px) {
   .shell { width: min(100% - 22px, 680px); padding: 28px 0; }
   .panel { padding: 16px; }
