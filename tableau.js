@@ -1,4 +1,4 @@
-const starts = ['Bon', 'Bah', 'Ah', 'Alors', 'Du coup', 'Donc'];
+const starts = ['Bon', 'Bah', 'Ah', 'Alors', 'Du coup', 'Donc', 'Ben'];
 
 const roles = [
   'Villageois',
@@ -29,7 +29,8 @@ const defaults = {
   'Ah': ['Garde', 'Petite fille', 'Mentaliste'],
   'Alors': ['Héritier', 'Mercenaire', 'Rat infecté'],
   'Du coup': ['Chaperon rouge', 'Pyromancien', 'Nain Tracassin'],
-  'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur']
+  'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur'],
+  'Ben': ['Loup-Garou noir', 'Loup-Garou blanc', 'Sans correspondance']
 };
 
 const startSelect = document.querySelector('#start');
