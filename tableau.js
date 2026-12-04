@@ -8,7 +8,7 @@ const roles = [
   'Loup-Garou blanc',
   'Mercenaire',
   'Rat infecté',
-  'Rumpelstiltskin',
+  'Nain Tracassin',
   'Voyante',
   'Sorcière',
   'Petite fille',
@@ -29,7 +29,7 @@ const defaults = {
   'Bah': ['Sorcière', 'Chasseur', 'Cupidon'],
   'Ah': ['Garde', 'Petite fille', 'Mentaliste'],
   'Alors': ['Héritier', 'Mercenaire', 'Rat infecté'],
-  'Du coup': ['Chaperon rouge', 'Pyromancien', 'Rumpelstiltskin'],
+  'Du coup': ['Chaperon rouge', 'Pyromancien', 'Nain Tracassin'],
   'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur'],
   'Ben': ['Loup-Garou noir', 'Loup-Garou bavard', 'Loup-Garou blanc']
 };
