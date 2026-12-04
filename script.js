@@ -19,6 +19,10 @@ const redLabel = document.querySelector('#red-label');
 const coupleFields = document.querySelector('#couple-fields');
 const voyantFields = document.querySelector('#voyant-fields');
 const mentalisteFields = document.querySelector('#mentaliste-fields');
+const messageTypeInput = document.querySelector('#message-type');
+const infectedInput = document.querySelector('#infected');
+const exampleMessageInput = document.querySelector('#example-message');
+const premierFields = document.querySelector('#premier-fields');
 
 positionInput.value = '1';
 yellowInput.value = '1';
@@ -61,6 +65,7 @@ function generate() {
   const camp = campInput.value;
   const players = Number(playersInput.value);
   const red = Number(redInput.value);
+  const messageType = messageTypeInput.value;
 
   if (!validSeat(red, players)) {
     output.textContent = 'Place le pirate rouge sur une place du cercle.';
@@ -77,52 +82,73 @@ function generate() {
   const redLetter = numberToLetter(red - 1);
   const words = camp === 'villageois' ? 1 : camp === 'loupgarou' ? 2 : 3;
   const campName = camp === 'villageois' ? 'Villageois' : camp === 'loupgarou' ? 'Loup-Garou' : 'Rôle solitaire';
-  const instructions = [
-    'Manchot jaune / toi : toujours sur la place 0.',
-    `Pirate rouge / destinataire : place réelle ${red} (${redLetter}).`,
-    'Important : compte toutes les places du cercle, y compris celles devenues des tombes.',
-    'Rotation : pars du manchot jaune et avance vers sa droite : 0, A, B, C…',
-    `Écris exactement ${words} mot${words > 1 ? 's' : ''}.`
-  ];
+  const instructions = [];
 
-  if (coupleInput.checked) {
-    const partnerDistance = relativeLetterToDistance(partnerInput.value);
-    if (partnerDistance === null) {
-      output.textContent = 'Indique la position relative de ton couple avec une lettre comme C, ou avec 0.';
-      copyButton.disabled = true;
-      return;
+  if (messageType === 'premier') {
+    instructions.push(`Premier message : écris exactement ${words} mot${words > 1 ? 's' : ''}.`);
+    instructions.push('Exemples naturels : « gg », « rip », « carrément », « sûrement », « proba ».');
+
+    if (infectedInput.checked) {
+      instructions.push('Infection : utilise obligatoirement le mot « proba ».');
+    } else {
+      instructions.push('Infection : utilise obligatoirement le mot « sûrement ».');
     }
-    const letter = numberToLetter(partnerDistance);
-    instructions.push(`Couple : fais commencer le premier mot par ${letter}.`);
-  } else {
-    instructions.push('Couple : aucune information de partenaire.');
+
+    if (coupleInput.checked) {
+      const partnerDistance = relativeLetterToDistance(partnerInput.value);
+      if (partnerDistance === null) {
+        output.textContent = 'Indique la position relative de ton couple avec une lettre comme C.';
+        copyButton.disabled = true;
+        return;
+      }
+      const letter = numberToLetter(partnerDistance);
+      instructions.push(`Couple : termine obligatoirement la phrase par un point.`);
+      instructions.push(`Couple : fais commencer le dernier mot par la lettre ${letter}.`);
+      instructions.push(`Tu peux écrire par exemple « ${letter.toLowerCase()}amie. », « gg ${letter.toLowerCase()} » ou adapter le dernier mot naturellement.`);
+    } else {
+      instructions.push('Couple : pas de point obligatoire ni de lettre spéciale dans le dernier mot.');
+    }
+
+    const example = exampleMessageInput.value.trim();
+    if (example) instructions.push(`Mot choisi comme exemple : « ${example} ».`);
   }
 
-  if (voyantInput.checked) {
+  if (messageType === 'voyante') {
     const targetDistance = relativeLetterToDistance(voyantTargetInput.value);
     const role = voyantRoleInput.value.trim();
     if (targetDistance === null || !role) {
-      output.textContent = 'Indique la place relative de la personne que tu as spéculée avec une lettre comme F.';
+      output.textContent = 'Indique la place relative de la personne spécée et son rôle.';
       copyButton.disabled = true;
       return;
     }
     const targetLetter = numberToLetter(targetDistance);
-    instructions.push(`Voyante : commence le deuxième mot par ${targetLetter} et utilise l’initiale ${roleInitial(role)} pour le rôle ${role}.`);
+    instructions.push('Message de voyante : envoie un nouveau message distinct du premier message.');
+    instructions.push(`Commence le premier mot par la lettre ${targetLetter}, correspondant à la personne spéculée.`);
+    instructions.push(`Ajoute l’initiale du rôle observé : ${roleInitial(role)} pour « ${role} ».`);
   }
 
-  if (mentalisteInput.checked) {
+  if (messageType === 'mentaliste') {
+    const mentalMode = mentalResultInput.value;
     const targetDistance = relativeLetterToDistance(mentalTargetInput.value);
     if (targetDistance === null) {
-      output.textContent = 'Indique la place relative de la cible du mentaliste avec une lettre comme B.';
+      output.textContent = 'Indique la place relative de la cible du mentaliste.';
       copyButton.disabled = true;
       return;
     }
     const targetLetter = numberToLetter(targetDistance);
-    const punctuation = mentalResultInput.value === 'mechant' ? 'un point .' : mentalResultInput.value === 'gentil' ? 'un point d’interrogation ?' : 'un point d’exclamation !';
-    instructions.push(`Mentaliste : commence le dernier mot par ${targetLetter}.`);
-    instructions.push(`Résultat : termine toute la phrase avec ${punctuation}.`);
+    instructions.push('Message mentaliste : envoie un message court pendant son tour ou chaque tour.');
+    instructions.push(`Cible : commence le premier mot par ${targetLetter}.`);
+
+    if (mentalMode === 'fixe') {
+      instructions.push('Mentaliste fixe : termine obligatoirement le message par un point.');
+      instructions.push('Raccourci facile : écris « fixe. » ou « gg. »');
+    } else {
+      instructions.push('Mentaliste pivot : ne mets aucun point à la fin.');
+      instructions.push('Raccourci facile : écris « pivot » ou « gg »');
+    }
   }
 
+  instructions.push(`Pirate rouge / destinataire : place ${red} (${redLetter}).`);
   instructions.push(`Camp principal : ${campName}.`);
   output.textContent = instructions.join('\n');
   copyButton.disabled = false;
@@ -182,6 +208,30 @@ playersInput.addEventListener('change', () => {
   buildCircle();
 });
 
+function updateMessageType() {
+  const type = messageTypeInput.value;
+  premierFields.classList.toggle('hidden', type !== 'premier');
+
+  document.querySelector('#camp').closest('.field').classList.toggle('hidden', type !== 'premier');
+  const coupleToggle = document.querySelector('#couple-toggle');
+  if (coupleToggle) coupleToggle.classList.toggle('hidden', type !== 'premier');
+  coupleFields.classList.toggle('hidden', type !== 'premier' || !coupleInput.checked);
+
+  const voyantToggle = voyantInput.closest('.check-field');
+  if (voyantToggle) voyantToggle.classList.toggle('hidden', type !== 'voyante');
+  voyantFields.classList.toggle('hidden', type !== 'voyante');
+
+  const mentalToggle = mentalisteInput.closest('.check-field');
+  if (mentalToggle) mentalToggle.classList.toggle('hidden', type !== 'mentaliste');
+  mentalisteFields.classList.toggle('hidden', type !== 'mentaliste');
+}
+
+messageTypeInput.addEventListener('change', updateMessageType);
+coupleInput.addEventListener('change', () => {
+  coupleFields.classList.toggle('hidden', !coupleInput.checked);
+});
+
+updateMessageType();
 buildCircle();
 generateButton.addEventListener('click', generate);
 copyButton.addEventListener('click', async () => {

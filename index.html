@@ -43,6 +43,15 @@
       </div>
 
       <div class="field">
+        <label for="message-type">Type de message</label>
+        <select id="message-type">
+          <option value="premier">Premier message de la partie</option>
+          <option value="voyante">Message de voyante</option>
+          <option value="mentaliste">Message de mentaliste</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="camp">Camp principal</label>
         <select id="camp">
           <option value="villageois">Villageois — 1 mot</option>
@@ -51,7 +60,18 @@
         </select>
       </div>
 
-      <label class="check-field">
+      <div id="premier-fields" class="subpanel">
+        <label class="check-field">
+          <input id="infected" type="checkbox">
+          <span>Je suis infecté</span>
+        </label>
+        <div class="field">
+          <label for="example-message">Exemple de mot naturel à utiliser</label>
+          <input id="example-message" type="text" maxlength="30" placeholder="Ex. rip, gg, carrément, sûrement">
+        </div>
+      </div>
+
+      <label class="check-field" id="couple-toggle">
         <input id="couple" type="checkbox">
         <span>Je suis en couple</span>
       </label>
@@ -89,11 +109,10 @@
 
       <div id="mentaliste-fields" class="hidden subpanel">
         <div class="field">
-          <label for="mental-result">Résultat sur la cible</label>
+          <label for="mental-result">Type de cible mentaliste</label>
           <select id="mental-result">
-            <option value="mechant">Méchant</option>
-            <option value="gentil">Non-méchant / gentil</option>
-            <option value="incertain">Résultat incertain</option>
+            <option value="fixe">Fixe — point obligatoire à la fin</option>
+            <option value="pivot">Pivot — aucun point à la fin</option>
           </select>
         </div>
         <div class="field">
