@@ -33,7 +33,6 @@
             <option>Alors</option>
             <option>Du coup</option>
             <option>Donc</option>
-            <option>Ben</option>
           </select>
         </div>
         <div class="field">
@@ -54,6 +53,11 @@
       <label class="check-field" id="couple-toggle">
         <input id="couple" type="checkbox">
         <span>Je suis en couple — ajouter « ok » dans la phrase</span>
+      </label>
+
+      <label class="check-field">
+        <input id="talkative-wolf" type="checkbox">
+        <span>Je suis Loup-Garou bavard — terminer par trois fois la ponctuation</span>
       </label>
 
       <button id="generate-phrase" class="primary" type="button">Générer la phrase</button>
@@ -88,6 +92,20 @@
         <tbody>
           <tr><td><strong>Infecté</strong></td><td><code>proba</code></td><td>« Bon, proba… »</td></tr>
           <tr><td><strong>Non infecté</strong></td><td><code>sûrement</code></td><td>« Bon, sûrement… »</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="table-card">
+      <h2>Règle spéciale : Loup-Garou bavard</h2>
+      <table class="infection-table">
+        <thead>
+          <tr><th>Ponctuation normale</th><th>Répétition bavarde</th><th>Résultat</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>.</code></td><td><code>...</code></td><td><strong>Loup-Garou bavard</strong></td></tr>
+          <tr><td><code>?</code></td><td><code>???</code></td><td><strong>Loup-Garou bavard</strong></td></tr>
+          <tr><td><code>!</code></td><td><code>!!!</code></td><td><strong>Loup-Garou bavard</strong></td></tr>
         </tbody>
       </table>
     </section>

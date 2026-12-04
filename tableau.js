@@ -1,10 +1,9 @@
-const starts = ['Bon', 'Bah', 'Ah', 'Alors', 'Du coup', 'Donc', 'Ben'];
+const starts = ['Bon', 'Bah', 'Ah', 'Alors', 'Du coup', 'Donc'];
 
 const roles = [
   'Villageois',
   'Loup-Garou',
   'Loup-Garou noir',
-  'Loup-Garou bavard',
   'Loup-Garou blanc',
   'Mercenaire',
   'Rat infecté',
@@ -30,14 +29,14 @@ const defaults = {
   'Ah': ['Garde', 'Petite fille', 'Mentaliste'],
   'Alors': ['Héritier', 'Mercenaire', 'Rat infecté'],
   'Du coup': ['Chaperon rouge', 'Pyromancien', 'Nain Tracassin'],
-  'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur'],
-  'Ben': ['Loup-Garou noir', 'Loup-Garou bavard', 'Loup-Garou blanc']
+  'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur']
 };
 
 const startSelect = document.querySelector('#start');
 const punctuationSelect = document.querySelector('#punctuation');
 const nameInput = document.querySelector('#name');
 const coupleInput = document.querySelector('#couple');
+const talkativeWolfInput = document.querySelector('#talkative-wolf');
 const generateButton = document.querySelector('#generate-phrase');
 const copyButton = document.querySelector('#copy-phrase');
 const output = document.querySelector('#phrase-output');
@@ -68,15 +67,21 @@ function generatePhrase() {
   const start = startSelect.value;
   const punctuation = punctuationSelect.value;
   const person = nameInput.value.trim();
-  const role = roleFor(start, punctuation);
+  const role = talkativeWolfInput.checked
+    ? 'Loup-Garou bavard'
+    : roleFor(start, punctuation);
 
   const base = person
     ? `${start} ${person}`
     : `${start}`;
 
+  const ending = talkativeWolfInput.checked
+    ? punctuation.repeat(3)
+    : punctuation;
+
   const phrase = coupleInput.checked
-    ? `${base} ok${punctuation}`
-    : `${base}${punctuation}`;
+    ? `${base} ok${ending}`
+    : `${base}${ending}`;
 
   output.textContent = `${phrase}\nRôle codé : ${role}`;
   output.dataset.phrase = phrase;
