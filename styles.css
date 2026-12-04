@@ -365,6 +365,89 @@ pre {
 
 .mine-summary strong { color: var(--accent-2); }
 
+.mode-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.mode-nav a {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.mode-nav a.active {
+  border-color: rgba(170, 176, 255, .40);
+  background: rgba(119, 124, 247, .12);
+  color: var(--accent-2);
+}
+
+.optional { color: var(--muted); font-weight: 500; }
+
+.table-card {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.table-card h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.table-scroll { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+
+th, td {
+  min-width: 105px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: center;
+}
+
+th { color: var(--accent-2); background: rgba(119, 124, 247, .08); }
+
+td { background: rgba(7, 8, 17, .38); }
+
+.table-role-select {
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: center;
+  font-size: 12px;
+}
+
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.role-list span {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #cfd2e6;
+  background: rgba(7, 8, 17, .35);
+  font-size: 12px;
+}
+
 @media (max-width: 520px) {
   .shell { width: min(100% - 22px, 680px); padding: 28px 0; }
   .panel { padding: 16px; }
@@ -374,4 +457,6 @@ pre {
   .seat { width: 40px; height: 40px; }
   .circle-summary { flex-direction: column; }
   .marker-tools { grid-template-columns: 1fr; }
+  .mode-nav { grid-template-columns: 1fr; }
+  .table-card { padding: 10px; }
 }

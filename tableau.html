@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090a12">
+  <title>Tableau rapide — Cryptowolfy</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <nav class="mode-nav">
+      <a href="index.html">Générateur détaillé</a>
+      <a class="active" href="tableau.html">Tableau rapide</a>
+    </nav>
+
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">C</div>
+      <div>
+        <p class="eyebrow">CRYPTOWOLF</p>
+        <h1>Tableau rapide</h1>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="grid">
+        <div class="field">
+          <label for="start">Début de phrase</label>
+          <select id="start">
+            <option>Bon</option>
+            <option>Bah</option>
+            <option>Ah</option>
+            <option>Alors</option>
+            <option>Du coup</option>
+            <option>Donc</option>
+            <option>Ben</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="punctuation">Ponctuation</label>
+          <select id="punctuation">
+            <option value=".">. — point</option>
+            <option value="?">? — point d’interrogation</option>
+            <option value="!">! — point d’exclamation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name">Pseudo / personne visée <span class="optional">(optionnel)</span></label>
+        <input id="name" type="text" maxlength="40" placeholder="Ex. Alex">
+      </div>
+
+      <button id="generate-phrase" class="primary" type="button">Générer la phrase</button>
+    </section>
+
+    <section class="result">
+      <div class="result-head">
+        <span>Phrase à envoyer</span>
+        <button id="copy-phrase" type="button" disabled>Copier</button>
+      </div>
+      <pre id="phrase-output">Choisis un début, une ponctuation et éventuellement un pseudo.</pre>
+    </section>
+
+    <section class="table-card">
+      <h2>Tableau des rôles</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Début</th><th>.</th><th>?</th><th>!</th></tr>
+          </thead>
+          <tbody id="role-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-card legend-card">
+      <h2>Rôles Wolfy principaux</h2>
+      <div id="role-list" class="role-list"></div>
+    </section>
+  </main>
+
+  <script src="tableau.js"></script>
+</body>
+</html>
