@@ -449,6 +449,23 @@ td { background: rgba(7, 8, 17, .38); }
 
 .table-card .secondary { margin: 0 0 10px; }
 
+.infection-table {
+  width: 100%;
+  min-width: 0;
+  border-spacing: 6px;
+}
+
+.infection-table th,
+.infection-table td {
+  min-width: 0;
+}
+
+.infection-table code {
+  color: var(--accent-2);
+  font-size: 13px;
+  font-weight: 900;
+}
+
 @media (max-width: 520px) {
   .shell { width: min(100% - 22px, 680px); padding: 28px 0; }
   .panel { padding: 16px; }
@@ -460,4 +477,5 @@ td { background: rgba(7, 8, 17, .38); }
   .marker-tools { grid-template-columns: 1fr; }
   .mode-nav { grid-template-columns: 1fr; }
   .table-card { padding: 10px; }
+  .infection-table { font-size: 12px; }
 }

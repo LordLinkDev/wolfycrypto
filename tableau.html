@@ -51,6 +51,11 @@
         <input id="name" type="text" maxlength="40" placeholder="Ex. Alex">
       </div>
 
+      <label class="check-field" id="couple-toggle">
+        <input id="couple" type="checkbox">
+        <span>Je suis en couple — ajouter « ok » dans la phrase</span>
+      </label>
+
       <button id="generate-phrase" class="primary" type="button">Générer la phrase</button>
     </section>
 
@@ -72,6 +77,19 @@
           <tbody id="role-table"></tbody>
         </table>
       </div>
+    </section>
+
+    <section class="table-card">
+      <h2>Tableau infection</h2>
+      <table class="infection-table">
+        <thead>
+          <tr><th>Situation</th><th>Mot obligatoire</th><th>Exemple</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Infecté</strong></td><td><code>proba</code></td><td>« Bon, proba… »</td></tr>
+          <tr><td><strong>Non infecté</strong></td><td><code>sûrement</code></td><td>« Bon, sûrement… »</td></tr>
+        </tbody>
+      </table>
     </section>
   </main>
 

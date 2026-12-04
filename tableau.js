@@ -37,6 +37,7 @@ const defaults = {
 const startSelect = document.querySelector('#start');
 const punctuationSelect = document.querySelector('#punctuation');
 const nameInput = document.querySelector('#name');
+const coupleInput = document.querySelector('#couple');
 const generateButton = document.querySelector('#generate-phrase');
 const copyButton = document.querySelector('#copy-phrase');
 const output = document.querySelector('#phrase-output');
@@ -69,9 +70,13 @@ function generatePhrase() {
   const person = nameInput.value.trim();
   const role = roleFor(start, punctuation);
 
-  const phrase = person
-    ? `${start} ${person}${punctuation}`
-    : `${start}${punctuation}`;
+  const base = person
+    ? `${start} ${person}`
+    : `${start}`;
+
+  const phrase = coupleInput.checked
+    ? `${base} ok${punctuation}`
+    : `${base}${punctuation}`;
 
   output.textContent = `${phrase}\nRôle codé : ${role}`;
   output.dataset.phrase = phrase;
