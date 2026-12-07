@@ -54,6 +54,15 @@ for (const start of starts) {
 
     cell.addEventListener('mouseenter', () => {
       cell.dataset.preview = `${combo} → ${role}`;
+      const row = cell.closest('tr');
+      row.classList.add('hover-row');
+    });
+
+    cell.addEventListener('mouseleave', () => {
+      cell.closest('tr')?.classList.remove('hover-row');
+      tableBody.querySelectorAll('.hover-column').forEach(item => {
+        item.classList.remove('hover-column');
+      });
     });
 
     row.appendChild(cell);

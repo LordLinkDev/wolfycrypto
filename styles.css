@@ -514,6 +514,28 @@ td.qol-cell.copied {
   color: #a8eccb;
 }
 
+#role-table tr.hover-row td,
+#role-table td.hover-column {
+  background: rgba(119, 124, 247, .10);
+  border-color: rgba(170, 176, 255, .30);
+}
+
+#role-table tr.hover-row td.qol-cell:hover,
+#role-table tr.hover-row td.qol-cell:focus-visible,
+td.qol-cell:hover,
+td.qol-cell:focus-visible {
+  border-color: #8f96ff;
+  background: #30366d;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(79, 86, 190, .25);
+  transform: translateY(-2px);
+}
+
+#role-table tr.hover-row th {
+  background: rgba(119, 124, 247, .15);
+  border-color: rgba(170, 176, 255, .35);
+}
+
 @media (max-width: 520px) {
   .shell { width: min(100% - 22px, 680px); padding: 28px 0; }
   .panel { padding: 16px; }
