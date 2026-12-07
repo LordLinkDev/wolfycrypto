@@ -40,9 +40,22 @@ for (const start of starts) {
 
   for (const punctuation of ['.', '?', '!']) {
     const cell = document.createElement('td');
-    cell.textContent = roleFor(start, punctuation);
+    const role = roleFor(start, punctuation);
+    const combo = `${start}${punctuation}`;
+
+    cell.textContent = role;
     cell.dataset.start = start;
     cell.dataset.punctuation = punctuation;
+    cell.dataset.combo = combo;
+    cell.title = `${combo} — ${role}\nCliquer pour copier`;
+    cell.dataset.preview = `${combo} → ${role}`;
+    cell.setAttribute('aria-label', `${combo} — ${role}. Cliquer pour copier.`);
+    cell.classList.add('qol-cell');
+
+    cell.addEventListener('mouseenter', () => {
+      cell.dataset.preview = `${combo} → ${role}`;
+    });
+
     row.appendChild(cell);
   }
 
@@ -84,9 +97,21 @@ copyButton.addEventListener('click', async () => {
 });
 
 for (const cell of tableBody.querySelectorAll('td')) {
-  cell.addEventListener('click', () => {
+  cell.addEventListener('click', async () => {
     startSelect.value = cell.dataset.start;
     punctuationSelect.value = cell.dataset.punctuation;
     generatePhrase();
+
+    const combo = cell.dataset.combo;
+    await navigator.clipboard.writeText(combo);
+
+    const previous = cell.textContent;
+    cell.textContent = 'Copié !';
+    cell.classList.add('copied');
+
+    setTimeout(() => {
+      cell.textContent = previous;
+      cell.classList.remove('copied');
+    }, 900);
   });
 }

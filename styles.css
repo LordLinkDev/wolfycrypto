@@ -466,6 +466,54 @@ td { background: rgba(7, 8, 17, .38); }
   font-weight: 900;
 }
 
+td.qol-cell {
+  position: relative;
+  cursor: pointer;
+  transition: border-color .18s, background .18s, transform .18s, color .18s;
+}
+
+td.qol-cell:hover,
+td.qol-cell:focus-visible {
+  border-color: rgba(170, 176, 255, .58);
+  background: rgba(119, 124, 247, .16);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+td.qol-cell::after {
+  content: attr(data-preview);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  width: max-content;
+  max-width: 220px;
+  transform: translate(-50%, 4px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #111323;
+  color: #dfe1fa;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .28);
+  transition: opacity .15s, transform .15s;
+}
+
+td.qol-cell:hover::after,
+td.qol-cell:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+td.qol-cell.copied {
+  border-color: #77d9a7;
+  background: rgba(119, 217, 167, .16);
+  color: #a8eccb;
+}
+
 @media (max-width: 520px) {
   .shell { width: min(100% - 22px, 680px); padding: 28px 0; }
   .panel { padding: 16px; }
