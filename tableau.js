@@ -56,10 +56,21 @@ for (const start of starts) {
       cell.dataset.preview = `${combo} → ${role}`;
       const row = cell.closest('tr');
       row.classList.add('hover-row');
+
+      const columnIndex = Array.from(row.children).indexOf(cell);
+      const header = tableBody.closest('table').querySelector(`thead th:nth-child(${columnIndex + 1})`);
+      header?.classList.add('hover-column-header');
+
+      tableBody.querySelectorAll('tr').forEach(tableRow => {
+        tableRow.children[columnIndex]?.classList.add('hover-column');
+      });
     });
 
     cell.addEventListener('mouseleave', () => {
       cell.closest('tr')?.classList.remove('hover-row');
+      tableBody.closest('table').querySelectorAll('.hover-column-header').forEach(item => {
+        item.classList.remove('hover-column-header');
+      });
       tableBody.querySelectorAll('.hover-column').forEach(item => {
         item.classList.remove('hover-column');
       });

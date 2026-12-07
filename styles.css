@@ -520,6 +520,13 @@ td.qol-cell.copied {
   border-color: rgba(170, 176, 255, .30);
 }
 
+#role-table thead th.hover-column-header {
+  background: rgba(119, 124, 247, .22);
+  border-color: rgba(170, 176, 255, .48);
+  color: #eef0ff;
+  box-shadow: 0 6px 16px rgba(79, 86, 190, .18);
+}
+
 #role-table tr.hover-row td.qol-cell:hover,
 #role-table tr.hover-row td.qol-cell:focus-visible,
 td.qol-cell:hover,
