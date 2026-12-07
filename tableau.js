@@ -24,13 +24,13 @@ const roles = [
 ];
 
 const defaults = {
-  'Bon': ['Villageois', 'Loup-Garou', 'Voyante'],
-  'Bah': ['Sorcière', 'Chasseur', 'Cupidon'],
-  'Ah': ['Garde', 'Petite fille', 'Mentaliste'],
-  'Alors': ['Héritier', 'Mercenaire', 'Rat infecté'],
-  'Du coup': ['Chaperon rouge', 'Pyromancien', 'Nain Tracassin'],
-  'Donc': ['Nécromancien', 'Fossoyeur', 'Dictateur'],
-  'Ben': ['Loup-Garou noir', 'Loup-Garou blanc', 'Sans correspondance']
+  'Bon': ['Villageois', 'Loup-Garou', 'Chaperon rouge'],
+  'Bah': ['Sorcière', 'Chasseur', 'Loup-Garou'],
+  'Ah': ['Garde', 'Petite fille', 'Loup-Garou noir'],
+  'Alors': ['Héritier', 'Mercenaire', 'Loup-Garou blanc'],
+  'Du coup': ['Voyante', 'Pyromancien', 'Nain Tracassin'],
+  'Donc': ['Nécromancien', 'Fossoyeur', 'Rat infecté'],
+  'Ben': ['Loup-Garou noir', 'Dictateur', 'Sans correspondance']
 };
 
 const startSelect = document.querySelector('#start');
