@@ -86,12 +86,12 @@ function generate() {
 
   if (messageType === 'premier') {
     instructions.push(`Premier message : écris exactement ${words} mot${words > 1 ? 's' : ''}.`);
-    instructions.push('Exemples naturels : « gg », « rip », « carrément », « peut-être », « peut-être- ».');
+    instructions.push('Exemples naturels : « gg », « rip », « carrément », « peut-être », « peut être ».');
 
     if (infectedInput.checked) {
-      instructions.push('Infection : utilise « peut-être- » avec un tiret à la fin.');
+      instructions.push('Infection : utilise « peut-être » avec le tiret.');
     } else {
-      instructions.push('Safe : utilise « peut-être » sans tiret.');
+      instructions.push('Safe : utilise « peut être » sans tiret.');
     }
 
     if (coupleInput.checked) {
